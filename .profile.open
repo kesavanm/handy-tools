@@ -5,8 +5,8 @@
 # PLEASE READ THIS STATEMENT
 #
 # 1 - dos2unix .profile.open
-# 2 - to include this this file into your profile , add the following to your existing profile file
-#     .bashrc (recommended)  (or .profile or whatever it is )
+# 2 - to include this file into your profile, add the following to your existing profile file
+#     .bashrc (recommended) (or .profile or whatever it is)
 #
 #     if [ -f ~/.profile.open ]; then
 #           . ~/.profile.open
@@ -23,124 +23,122 @@
 # SELFNOTE - Keep this sync with Work & Home(Z460) & GitHub & Hosting & ownCloud
 ############################################################################################################
 
+# ---------------------------------------------------------------------------
+# Environment / user settings
+# ---------------------------------------------------------------------------
 HOME_ALT="$HOME"
 HANDY="$HOME/handy-tools"
 MYIP3=''
 MY_IP=''
 
-#User Settings
-GIT_REFRESH=1     # change to 0 if you git is too big & facing slow due to Refresh index: 100% (17649/17649), done.
+# User settings
+GIT_REFRESH=1     # change to 0 if your git is too big and slow on 'Refresh index'
 ENABLE_FZF=1
 export ps1_status='wow' # [short|sweet|normal|full|auto|wow]
 zip=77057
 
-# Enable ERR Reporting
+# Enable ERR reporting (uncomment to use)
 #err_report() { echo "Error on line $1"; }
 #trap 'err_report $LINENO' ERR
 #set -u
 
-# Disable ERR Reporting
-#trap -  SIGINT SIGQUIT SIGTSTP # only on these exit signals
-#trap '' ERR                    # trap off on all exit signals
+# Disable ERR reporting
+#trap - SIGINT SIGQUIT SIGTSTP # only on these exit signals
+#trap '' ERR                   # trap off on all exit signals
 
-# INCASE IF YOU'RE IN CYG ENV ON WIN_X , CHANGE THE ENCODINGS
+# INCASE IF YOU'RE IN CYG ENV ON WIN_X, CHANGE THE ENCODINGS
 # sed -i 's/\r$//' .profile.open
 
-#I really gonna <3 this
-OPEN_PROFILE_VERSION=$(<$HANDY/version.txt)
+# I really gonna <3 this
+OPEN_PROFILE_VERSION=$(<"$HANDY/version.txt")
 
 # User specific environment and startup programs
-PATH=$PATH:$HOME/bin
+PATH="$PATH:$HOME/bin"
 COLUMNS=250
 
-mkdir -p $HOME/bin ;
+mkdir -p "$HOME/bin"
 
 CMD_WGET=
 
+# ---------------------------------------------------------------------------
+# Bootstrap helpers
+# ---------------------------------------------------------------------------
 #BASIC CMDS
-function cmd_wget(){
-        # cmd_wget in.ext out.ext
-        URL_RAW="https://raw.githubusercontent.com/kesavanm/handy-tools/master/"
-        export CMD_WGET="wget -q --no-check-certificate --tries=10 --timeout=20 $URL_RAW/$1 -O $HOME/bin/$2 "
+function cmd_wget() {
+    # cmd_wget in.ext out.ext
+    URL_RAW="https://raw.githubusercontent.com/kesavanm/handy-tools/master/"
+    export CMD_WGET="wget -q --no-check-certificate --tries=10 --timeout=20 $URL_RAW/$1 -O $HOME/bin/$2 "
 }
 
 #SETUP LOCAL TODO LIST
-if [ -f $HOME/bin/.todo ]; then
-        touch $HOME/bin/.todo #In-case new to this .profile
+if [ -f "$HOME/bin/.todo" ]; then
+    touch "$HOME/bin/.todo" #In-case new to this .profile
 else
-        echo "no todo manager and list; creating new one for you";
-        ping -c 1 raw.githubusercontent.com > /dev/null
-        if [[ $? -eq 0 ]] ; then
-                cmd_wget ".todo"      ".todo"     ; `$CMD_WGET` ; chmod +x $HOME/bin/.todo;
-                cmd_wget ".todo_list" ".todo_list"; `$CMD_WGET` ; chmod +x $HOME/bin/.todo_list;
-        else
-                echo Appears no active internet connection.Please resolve.
-        fi
+    echo "no todo manager and list; creating new one for you"
+    if ping -c 1 raw.githubusercontent.com >/dev/null; then
+        cmd_wget ".todo"      ".todo"     ; $CMD_WGET ; chmod +x "$HOME/bin/.todo"
+        cmd_wget ".todo_list" ".todo_list"; $CMD_WGET ; chmod +x "$HOME/bin/.todo_list"
+    else
+        echo Appears no active internet connection.Please resolve.
+    fi
 fi
 
 #LET FOLLOW WHITE RABBIT - cMATRIX
-function cmatrixbuild()
-{
-  cd $HOME
-  git clone https://github.com/abishekvashok/cmatrix.git  >cmatrix.log 2>cmatrix.log
-  cd cmatrix
-  autoreconf -i  # skip if using released tarball #thanks @manjil
-  ./configure --prefix=$HOME --without-fonts >cmatrix.log 2>cmatrix.log
-  make >cmatrix.log 2>cmatrix.log
-  make install >cmatrix.log 2>cmatrix.log
-  cd $HOME
-  #  cmatrix
+function cmatrixbuild() {
+    cd "$HOME"
+    git clone https://github.com/abishekvashok/cmatrix.git >cmatrix.log 2>cmatrix.log
+    cd cmatrix
+    autoreconf -i # skip if using released tarball #thanks @manjil
+    ./configure --prefix="$HOME" --without-fonts >cmatrix.log 2>cmatrix.log
+    make >cmatrix.log 2>cmatrix.log
+    make install >cmatrix.log 2>cmatrix.log
+    cd "$HOME"
+    # cmatrix
 }
 
-if [ -z $(command -v cmatrix) ];  then
-        cmatrixbuild
-        #else echo cmatrix there
+if ! command -v cmatrix >/dev/null 2>&1; then
+    cmatrixbuild
 fi
 
 #(EN)TRAIN THOSE WHO TYPO `ls`
-function sl_build()
-{
-  cd $HOME
-  git clone https://github.com/Fykec/sl-mac.git > sl.log 2>sl.log
-  cd sl-mac
-  make
-  cp -p sl $HOME/bin && chmod a+x $HOME/bin/sl
-  cd $HOME
+function sl_build() {
+    cd "$HOME"
+    git clone https://github.com/Fykec/sl-mac.git >sl.log 2>sl.log
+    cd sl-mac
+    make
+    cp -p sl "$HOME/bin" && chmod a+x "$HOME/bin/sl"
+    cd "$HOME"
 }
 
-if [ -z $(command -v sl) ]; then
-  sl_build
+if ! command -v sl >/dev/null 2>&1; then
+    sl_build
 fi
 
-#fzf....
-function fzf_build()
-{
-  if [ -f $HANDY/fzf/install ]; then
-      echo "found $HANDY/fzf/install ... setting up fzf"
-      . $HANDY/fzf/install
+# fzf
+function fzf_build() {
+    if [ -f "$HANDY/fzf/install" ]; then
+        echo "found $HANDY/fzf/install ... setting up fzf"
+        . "$HANDY/fzf/install"
         alias fzf="$HANDY/fzf/bin/fzf"
-  else
-      echo "HANDY not found ... cloning up fzf"
-      git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
-      . ~/.fzf/install
-  fi
+    else
+        echo "HANDY not found ... cloning up fzf"
+        git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
+        . ~/.fzf/install
+    fi
 
-  cd $HOME
+    cd "$HOME"
 }
 
-function setup_fzf(){
-
-    if [ ! -f $HOME/.fzf.bash ]; then
-        #  fzf_build
+function setup_fzf() {
+    # Keep the historical blank line emitted when fzf has not been initialized.
+    if [ ! -f "$HOME/.fzf.bash" ]; then
         echo
     fi
 
-    #fzf
-    alias  fz="fzf --preview 'cat {} 2> /dev/null | head -50'" #FIXME Expose binary
-    alias  fz="fzf --preview 'bat --color=always {} 2> /dev/null | head -50'"
+    alias fz="fzf --preview 'bat --color=always {} 2> /dev/null | head -50'" #FIXME Expose binary
     alias fz2="fzf --height 40% --reverse --preview 'file {}' --preview-window down:1"
 
-    return 0;
+    return 0
 }
 
 if [ "$ENABLE_FZF" -eq "1" ]; then
@@ -148,13 +146,15 @@ if [ "$ENABLE_FZF" -eq "1" ]; then
 fi
 
 #CROSS SALE `HANDY-TOOLS`
-function install_handy_tools(){
-  echo "you may also want to install the handy-tools for friendly experience"
-  echo "(y)es , I want it... or sorry (n)ot now : "
-  read $choice
-
+function install_handy_tools() {
+    echo "you may also want to install the handy-tools for friendly experience"
+    echo "(y)es , I want it... or sorry (n)ot now : "
+    read -r
 }
 
+# ---------------------------------------------------------------------------
+# General aliases
+# ---------------------------------------------------------------------------
 alias todo="$HOME/bin/.todo"
 alias findname="find . -name "
 alias grep="grep --color"
@@ -162,17 +162,17 @@ alias profile="vim $HOME/.profile"
 
 alias findrecent="find . -type f -printf '%T@ %p\n' | sort -n | tail -10"
 
-if [ -f $HOME/.vimrc ] ; then
-        alias vim="vim -u $HOME/.vimrc"
+if [ -f "$HOME/.vimrc" ]; then
+    alias vim="vim -u $HOME/.vimrc"
 fi
 
 #list in numeric mode
-lsn(){  
+lsn() {
     ls -l "$@" | awk '
     {
         # Skip if not a file entry
         if (NF < 9) next;
-        
+
         # Calculate octal permissions
         perm = 0;
         for (i = 0; i <= 8; i++) {
@@ -180,45 +180,42 @@ lsn(){
                 perm += 2^(8-i);
             }
         }
-        
+
         # Print octal permission followed by the original line
         if (perm) printf("%04o ", perm);
         print;
     }'
 }
 
-#Disk Usage
-LS(){
-if   [ $# -ne 0 ]; then
-        for DIR in $*
-        do
-                du -sh $DIR 2> /dev/null
+# Disk Usage
+LS() {
+    if [ $# -ne 0 ]; then
+        for DIR in "$@"; do
+            du -sh "$DIR" 2>/dev/null
         done
-else
-        du -sh `pwd` 2> /dev/null
-fi;
-
+    else
+        du -sh "$(pwd)" 2>/dev/null
+    fi
 }
 
 #show ln only
-function lns(){
-    ll $*| grep -E '^l';
+function lns() {
+    ll "$@" | grep -E '^l'
 }
 
-function kps(){
-    ps -eF|head -1;
+function kps() {
+    ps -eF | head -1
 
-        if [ $# -eq 1 ] ; then
-            ps -eF|grep $1 |grep -v grep;
-        else
-                for id in "$@"
-                do
-                   ps -eF|grep "$id" |grep -v grep;
-                done
-        fi
+    if [ $# -eq 1 ]; then
+        ps -eF | grep "$1" | grep -v grep
+    else
+        for id in "$@"; do
+            ps -eF | grep "$id" | grep -v grep
+        done
+    fi
 }
 
-function kps2 (){
+function kps2() {
     ps u | awk '{
         for ( x=1 ; x<=4 ; x++ ) { printf("%s\t",$x) }
         for ( x=5 ; x<=6 ; x++ ) {  if (NR>1) { printf("%13.2fMb\t",hr=$x/1024) }
@@ -228,12 +225,12 @@ function kps2 (){
         for ( x=11 ; x<=NF ; x++ ) { printf("%s ",$x) }
         print ""
         }' |
-    grep --color -v awk;
+    grep --color -v awk
 }
 
-#---------------------------
-# Personnal HANDY Aliases
-#---------------------------
+# ---------------------------------------------------------------------------
+# Personal HANDY aliases
+# ---------------------------------------------------------------------------
 alias rm='rm -i'
 alias cp='cp -i'
 alias mv='mv -i'
@@ -248,16 +245,17 @@ alias path='echo -e ${PATH//:/\\n}'
 alias libpath='echo -e ${LD_LIBRARY_PATH//:/\\n}'
 alias du='du -kh' # Makes a more readable output.
 alias df='df -kTh'
-#-------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
 # The 'ls' family (this assumes you use a recent GNU ls).
-#-------------------------------------------------------------
+# ---------------------------------------------------------------------------
 # Add colors for filetype and human-readable sizes by default on 'ls':
 alias ls='ls -h --color'
 alias lx='ls -lXB' # Sort by extension.
 alias lk='ls -lSr' # Sort by size, biggest last.
 alias lt='ls -ltr' # Sort by date, most recent last.
-alias lc='ls -ltcr' # Sort by/show change time,most recent last.
-alias lu='ls -ltur' # Sort by/show access time,most recent last.
+alias lc='ls -ltcr' # Sort by/show change time, most recent last.
+alias lu='ls -ltur' # Sort by/show access time, most recent last.
 # The ubiquitous 'll': directories first, with alphanumeric sorting:
 #alias ll="ls -lv --group-directories-first"
 alias ll="ls -lvA"
@@ -270,21 +268,22 @@ alias tree='tree -Csuh' # Nice alternative to 'recursive ls' ...
 alias phpk="php -d display_errors=1 -d error_reporting=E_ALL -l"
 alias phpx="php -d xdebug.profiler_output_dir=$HOME/profile -d xdebug.profiler_enable=On"
 
-if [ -z $(command -v lsd) ]; then
-        echo -n         #do nothing
-else
-        alias ls='lsd'  #awesome ls
+if command -v lsd >/dev/null 2>&1; then
+    alias ls='lsd' #awesome ls
 fi
 
-#-------------------------------------------------------------
-# File & strings related functions:
-#-------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# File & strings related functions
+# ---------------------------------------------------------------------------
 # Find a file with a pattern in name:
 function ff() { find . -type f -iname '*'"$*"'*' -ls ; }
+
 # Find a file with pattern $1 in name and Execute $2 on it:
-function fe() { find . -type f -iname '*'"${1:-}"'*' \
-    -exec ${2:-file} {} \; ;
+function fe() {
+    find . -type f -iname '*'"${1:-}"'*' \
+        -exec ${2:-file} {} \;
 }
+
 # Find a pattern in a set of files and highlight them:
 # (needs a recent version of egrep).
 function fstr() {
@@ -296,44 +295,45 @@ function fstr() {
     do
         case "$opt" in
             i) mycase="-i " ;;
-        *) echo "$usage"; return ;;
-    esac
-done
-shift $(( $OPTIND - 1 ))
-if [ "$#" -lt 1 ]; then
-    echo "$usage"
-    return;
-    return;
-fi
-find . -type f -name "${2:-*}" -print0 | \
-    xargs -0 egrep --color=always -sn ${case} "$1" 2>&- | more
+            *) echo "$usage"; return ;;
+        esac
+    done
+    shift $(( OPTIND - 1 ))
+    if [ "$#" -lt 1 ]; then
+        echo "$usage"
+        return
+        return
+    fi
+    find . -type f -name "${2:-*}" -print0 | \
+        xargs -0 egrep --color=always -sn ${case} "$1" 2>&- | more
 }
-function findtext(){
+
+function findtext() {
     if [ "$#" -ne "1" ]; then
-            echo "Usage:$FUNCNAME [text to search for]"
+        echo "Usage:$FUNCNAME [text to search for]"
     else
-            echo "Searching for \"${1}\" in current directory..."
-            find . -exec grep -q "$1" '{}' \; -print
+        echo "Searching for \"${1}\" in current directory..."
+        find . -exec grep -q "$1" '{}' \; -print
     fi
 }
 
-function grepnln(){             # Grep it but Don't follow Symb Links
+function grepnln() { # Grep it but Don't follow Symb Links
     if [ "$#" -ne "1" ]; then
         msg2 -e "Usage: grepnln [text to search for, but not to follow sym links]"
     else
-        find . -type f -exec grep -H $1 '{}' \;  2>/dev/null
+        find . -type f -exec grep -H "$1" '{}' \; 2>/dev/null
     fi
 }
 
-function grepfn(){             # Grep with class and function
+function grepfn() { # Grep with class and function
     if [ "$#" -ne "2" ]; then
         msg2 -e "Usage: grepfn <pattern> <file_path_no.wild\card>"
     else
-        grep -H -n -e "class .*" -e "function.*[(]" -e $1 $2 | grep -B1 -e  'class .*' -B1 -e $1
+        grep -H -n -e "class .*" -e "function.*[(]" -e "$1" "$2" | grep -B1 -e 'class .*' -B1 -e "$1"
     fi
 }
 
-function extract() {    # Universal archive extractor
+function extract() { # Universal archive extractor
     if [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
         echo "Usage: extract [option] <archive-file>"
         echo "Options:"
@@ -354,78 +354,31 @@ function extract() {    # Universal archive extractor
         return 1
     fi
 
+    local tool cmd
     case "$1" in
-        *.tar.bz2|*.tbz2) 
-            if ! command -v tar >/dev/null 2>&1; then
-                echo "Error: 'tar' is not installed"
-                return 1
-            fi
-            tar xvjf "$1" ;;
-        *.tar.gz|*.tgz) 
-            if ! command -v tar >/dev/null 2>&1; then
-                echo "Error: 'tar' is not installed"
-                return 1
-            fi
-            tar xvzf "$1" ;;
-        *.tar.xz)
-            if ! command -v tar >/dev/null 2>&1; then
-                echo "Error: 'tar' is not installed"
-                return 1
-            fi
-            tar xvJf "$1" ;;
-        *.bz2) 
-            if ! command -v bunzip2 >/dev/null 2>&1; then
-                echo "Error: 'bunzip2' is not installed"
-                return 1
-            fi
-            bunzip2 "$1" ;;
-        *.rar) 
-            if ! command -v unrar >/dev/null 2>&1; then
-                echo "Error: 'unrar' is not installed"
-                return 1
-            fi
-            unrar x "$1" ;;
-        *.gz) 
-            if ! command -v gunzip >/dev/null 2>&1; then
-                echo "Error: 'gunzip' is not installed"
-                return 1
-            fi
-            gunzip "$1" ;;
-        *.tar) 
-            if ! command -v tar >/dev/null 2>&1; then
-                echo "Error: 'tar' is not installed"
-                return 1
-            fi
-            tar xvf "$1" ;;
-        *.zip) 
-            if ! command -v unzip >/dev/null 2>&1; then
-                echo "Error: 'unzip' is not installed"
-                return 1
-            fi
-            unzip "$1" ;;
-        *.Z) 
-            if ! command -v uncompress >/dev/null 2>&1; then
-                echo "Error: 'uncompress' is not installed"
-                return 1
-            fi
-            uncompress "$1" ;;
-        *.7z) 
-            if ! command -v 7z >/dev/null 2>&1; then
-                echo "Error: '7z' is not installed"
-                return 1
-            fi
-            7z x "$1" ;;
-        *.xz)
-            if ! command -v unxz >/dev/null 2>&1; then
-                echo "Error: 'unxz' is not installed"
-                return 1
-            fi
-            unxz "$1" ;;
-        *) 
+        *.tar.bz2|*.tbz2) tool=tar        ; cmd=(tar xvjf "$1") ;;
+        *.tar.gz|*.tgz)   tool=tar        ; cmd=(tar xvzf "$1") ;;
+        *.tar.xz)         tool=tar        ; cmd=(tar xvJf "$1") ;;
+        *.bz2)            tool=bunzip2    ; cmd=(bunzip2 "$1") ;;
+        *.rar)            tool=unrar      ; cmd=(unrar x "$1") ;;
+        *.gz)             tool=gunzip     ; cmd=(gunzip "$1") ;;
+        *.tar)            tool=tar        ; cmd=(tar xvf "$1") ;;
+        *.zip)            tool=unzip      ; cmd=(unzip "$1") ;;
+        *.Z)              tool=uncompress ; cmd=(uncompress "$1") ;;
+        *.7z)             tool=7z         ; cmd=(7z x "$1") ;;
+        *.xz)             tool=unxz       ; cmd=(unxz "$1") ;;
+        *)
             echo "Error: '$1' cannot be extracted via extract"
             echo "Unsupported archive format"
             return 1 ;;
     esac
+
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "Error: '$tool' is not installed"
+        return 1
+    fi
+
+    "${cmd[@]}"
     return 0
 }
 
@@ -433,35 +386,38 @@ function extract() {    # Universal archive extractor
 function maketar() { tar cvzf "${1%%/}.tar.gz" "${1%%/}/"; }
 # Create a ZIP archive of a file or folder.
 function makezip() { zip -r "${1%%/}.zip" "$1" ; }
-#-------------------------------------------------------------
-# Process/system related functions:
-#-------------------------------------------------------------
-function my_ps() { ps $@ -u $USER -o pid,%cpu,%mem,bsdtime,command ; }
-function pp() { my_ps f | awk '!/awk/ && $0~var' var=${1:-".*"} ; }
-function killps() {     # kill by process name
+
+# ---------------------------------------------------------------------------
+# Process/system related functions
+# ---------------------------------------------------------------------------
+function my_ps() { ps "$@" -u "$USER" -o pid,%cpu,%mem,bsdtime,command ; }
+function pp() { my_ps f | awk '!/awk/ && $0~var' var="${1:-".*"}" ; }
+
+function killps() { # kill by process name
     local pid pname sig="-TERM" # default signal
     if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
         echo "Usage: killps [-SIGNAL] pattern"
-        return;
+        return
     fi
     if [ $# = 2 ]; then sig=$1 ; fi
-    for pid in $(my_ps| awk '!/awk/ && $0~pat { print $1 }' pat=${!#} )
+    for pid in $(my_ps | awk '!/awk/ && $0~pat { print $1 }' pat="${!#}")
     do
-        pname=$(my_ps | awk '$1~var { print $5 }' var=$pid )
+        pname=$(my_ps | awk '$1~var { print $5 }' var="$pid")
         if ask "Kill process $pid <$pname> with signal $sig?"
         then kill $sig $pid
         fi
     done
 }
-function mydf() {   # Pretty-print of 'df' output.
- # Inspired by 'dfc' utility.
-    for fs ; do
-        if [ ! -d $fs ]
+
+function mydf() { # Pretty-print of 'df' output.
+    # Inspired by 'dfc' utility.
+    for fs in "$@"; do
+        if [ ! -d "$fs" ]
         then
-            echo -e $fs" :No such file or directory" ; continue
+            echo -e "$fs :No such file or directory" ; continue
         fi
-        local info=( $(command df -P $fs | awk 'END{ print $2,$3,$5 }') )
-        local free=( $(command df -Pkh $fs | awk 'END{ print $4 }') )
+        local info=( $(command df -P "$fs" | awk 'END{ print $2,$3,$5 }') )
+        local free=( $(command df -Pkh "$fs" | awk 'END{ print $4 }') )
         local nbstars=$(( 20 * ${info[1]} / ${info[0]} ))
         local out="["
         for ((j=0;j<20;j++)); do
@@ -472,17 +428,16 @@ function mydf() {   # Pretty-print of 'df' output.
             fi
         done
         out=${info[2]}" "$out"] ("$free" free on "$fs")"
-        echo -e $out
+        echo -e "$out"
     done
 }
 
-
-
-function myip() {   # Get IP adress on ethernet.
-    IP=$(hostname -I|awk '{print $1}')
+function myip() { # Get IP address on ethernet.
+    IP=$(hostname -I | awk '{print $1}')
     # IP=$(curl -s ipinfo.io/ip)
     echo ${IP:-"Not connected"}
 }
+
 function ii() { # Get current host related info.
     echo -e "\nYou are logged on ${BRed}$HOST"
     echo -e "\n${BRed}Additionnal information:$NC " ; uname -a
@@ -491,28 +446,29 @@ function ii() { # Get current host related info.
     echo -e "\n${BRed}Current date :$NC " ; date
     echo -e "\n${BRed}Machine stats :$NC " ; uptime
     echo -e "\n${BRed}Memory stats :$NC " ; free
-    echo -e "\n${BRed}Diskspace :$NC " ; mydf / $HOME
+    echo -e "\n${BRed}Diskspace :$NC " ; mydf / "$HOME"
     echo -e "\n${BRed}Local IP Address :$NC" ; my_ip
-    echo -e "\n${BRed}Open connections :$NC "; netstat -pan --inet;
+    echo -e "\n${BRed}Open connections :$NC "; netstat -pan --inet
     echo
 }
 
-mydiff(){
-    if [ $# -ne 2 ] ; then {
-        echo "Usage: $FUNCNAME <old-file> <new-file>";
-        return 0;
-    }
+mydiff() {
+    if [ $# -ne 2 ]; then
+        echo "Usage: $FUNCNAME <old-file> <new-file>"
+        return 0
     fi
-    if [ -z $(command -v icdiff) ];  then
+    if ! command -v icdiff >/dev/null 2>&1; then
         diff    --old-line-format="%dn %L"      --new-line-format="%dn %L"\
         --old-group-format=$'\e[0;31m%<\e[0m'   --new-group-format=$'\e[0;32m%>\e[0m'\
-        --unchanged-group-format="" $1 $2
-    else icdiff  -N -U0 $1 $2 | grep -v -E '\-\-\-' #FIXME regex for \n
+        --unchanged-group-format="" "$1" "$2"
+    else
+        icdiff -N -U0 "$1" "$2" | grep -v -E '\-\-\-' #FIXME regex for \n
     fi
 }
 
-#GIT Version Control
-
+# ---------------------------------------------------------------------------
+# GIT version control
+# ---------------------------------------------------------------------------
 #alias  gls="git log --pretty=format:\"%h%x09%an%x09%ad%x09%s\""
 alias    gl="git log"
 alias    gs="git status --untracked-files=no"
@@ -522,20 +478,20 @@ alias gwalk="git log --stat --oneline --pretty=format:\"%h - %an, %ar : %s\"  --
 alias   gfp="git fetch origin && git pull origin"
 alias   gld="git log  --date=short --pretty=format:\"%h%x09%C(cyan)%an%x09%ad:%Creset %s\" --all --"
 alias   gdf="git difftool  -yx  'icdiff -N' "
-function gll(){
-  if [ $# -ne 1 ] ; then {
-      echo "Usage: $FUNCNAME deleted-file";
-      return 0;
-  }
-  fi
 
-  gls --all -- **/$1.*
+function gll() {
+    if [ $# -ne 1 ]; then
+        echo "Usage: $FUNCNAME deleted-file"
+        return 0
+    fi
+
+    gls --all -- **/$1.*
 }
+
 ##############################################
 #   TOOL (1) datec - Quickly find your age
 ##############################################
-
-datec(){
+datec() {
     echo `mysql -uUSER -pPASSWORD -e "SELECT MYDB.getDateDifferenceString('$1',NOW()) AS 'Difference is:'" `
 }
 #mysql> show create function schema.getDateDifferenceString \G
@@ -549,70 +505,70 @@ datec(){
 #  Database Collation: latin1_swedish_ci
 #1 row in set (0.00 sec)
 
-
 ##################################################
 #   TOOL (2) software - List of software packs
 ##################################################
-
-software() { if [ $# -ne 1 ] ; then { echo "Usage: software <pack>"; }
-        else dpkg -l "*$@*"; fi
-     }
+software() {
+    if [ $# -ne 1 ]; then
+        echo "Usage: software <pack>"
+    else
+        dpkg -l "*$@*"
+    fi
+}
 #alias software="dpkg -l *$1* "
 
 #################################################################
 #   TOOL (3) cleanit - Remove unwanted logs & free more space
 #################################################################
-
 cleanit() {
-if [ $# -ne 0 ] ; then { echo  "Usage: $1" ;  }
-else {  DIR='/var/log' ;
-    find $DIR -maxdepth 1 -type f -size +1M -exec ls -lhS {} \; | awk '{ print $5,"",$9 }'|sort -nr | head -10
-    echo -n "Clean top 5? [y|n]:" ;
-    read -n 1 choice
-    echo
-    if [ $choice == "y" ] ; then {
-        echo -n Cleaning system...
-        find $DIR -maxdepth 1 -type f -size +1M -exec ls -lhS {} \; | awk '{ print $9 }'|sort -nr | head -5|xargs rm -f
-        echo System cleaned status!
-        find $DIR -maxdepth 1 -type f -size +1M -exec ls -lhS {} \; | awk '{ print $5,"",$9 }'|sort -nr | head -10
-    }
-    else echo "System NOT CLEANED";
+    if [ $# -ne 0 ]; then
+        echo "Usage: $1"
+    else
+        local dir='/var/log'
+        find "$dir" -maxdepth 1 -type f -size +1M -exec ls -lhS {} \; | awk '{ print $5,"",$9 }' | sort -nr | head -10
+        echo -n "Clean top 5? [y|n]:"
+        read -r -n 1 choice
+        echo
+        if [ "$choice" == "y" ]; then
+            echo -n Cleaning system...
+            find "$dir" -maxdepth 1 -type f -size +1M -exec ls -lhS {} \; | awk '{ print $9 }' | sort -nr | head -5 | xargs rm -f
+            echo System cleaned status!
+            find "$dir" -maxdepth 1 -type f -size +1M -exec ls -lhS {} \; | awk '{ print $5,"",$9 }' | sort -nr | head -10
+        else
+            echo "System NOT CLEANED"
+        fi
     fi
-}
-fi
 }
 
 ##############################################################
 #   TOOL (4) yt - List the WebM cache files in local disk
 ##############################################################
+yt() {
+    # HTML 5
+    find ~/.mozilla/firefox/*.default/ -type f -size +100k -ls | awk '{printf $11 "\n"}' | xargs file | grep -i webm | awk -F: '{printf $1 "\n"}'
 
-yt(){
-        # HTML 5
-        find ~/.mozilla/firefox/*.default/ -type f -size +100k -ls|awk '{printf $11 "\n"}'|xargs file|grep -i webm|awk -F: '{printf $1 "\n"}'
-
-        # Flash Video
-        find ~/.mozilla/firefox/*.default/ -type f -size +100k -ls|awk '{printf $11 "\n"}'|xargs file|grep -i 'Flash Video'|awk -F: '{printf $1 "\n"}'
-
+    # Flash Video
+    find ~/.mozilla/firefox/*.default/ -type f -size +100k -ls | awk '{printf $11 "\n"}' | xargs file | grep -i 'Flash Video' | awk -F: '{printf $1 "\n"}'
 }
-yt2(){
 
-        # This shows mozilla-media-cache/media_cache (deleted) which is cache of HTML5
-        FX='';
-        FX=`ps -ef|grep '/usr/lib/firefox/firefox'|grep -v grep|head -1|awk '{printf $2}'`
-        if [ $FX != '' ] ; then {
-                echo /proc/$FX/fd/;
-                ll /proc/$FX/fd/|grep media_cache
-        }
-        else echo 'No running firefox';return 0;
-        fi;
-
+yt2() {
+    # This shows mozilla-media-cache/media_cache (deleted) which is cache of HTML5
+    FX=''
+    FX=$(ps -ef | grep '/usr/lib/firefox/firefox' | grep -v grep | head -1 | awk '{printf $2}')
+    if [ "$FX" != '' ]; then
+        echo /proc/$FX/fd/
+        ll /proc/$FX/fd/ | grep media_cache
+    else
+        echo 'No running firefox'
+        return 0
+    fi
 }
 
 #################################################################
 #       TOOL (5) cleandebs Remove unwanted debs & free more space
 #################################################################
-function cleandebs(){
-    local choice;
+function cleandebs() {
+    local choice
 
     echo "Going to run the following:"
     echo "sudo apt-get clean"
@@ -621,7 +577,7 @@ function cleandebs(){
     echo "sudo apt autoremove"
 
     echo -n "Clean the debian orphan files? You may need to run as root/sudo ? [y|n]: "
-    read -n 1 choice
+    read -r -n 1 choice
     echo
 
     if [ "$choice" == "y" ]; then
@@ -634,32 +590,35 @@ function cleandebs(){
     fi
 }
 
-function msg(){
+# ---------------------------------------------------------------------------
+# Message helpers
+# ---------------------------------------------------------------------------
+function msg() {
     # http://askubuntu.com/questions/99703/how-to-get-colored-output-from-bash-script
 
-    usage(){
+    usage() {
         echo "usage: msg [-w|-g] [-n] message_here"
-        echo "options:(w)arning,(g)greet,(e)bad|negative|error,(o)good|okay,(b)bold,(u)underline,(l)underline+bold";
-        echo "(n)no-newline";
-        return 2;
+        echo "options:(w)arning,(g)greet,(e)bad|negative|error,(o)good|okay,(b)bold,(u)underline,(l)underline+bold"
+        echo "(n)no-newline"
+        return 2
     }
 
-    set_variable(){
+    set_variable() {
         local varname=$1
         shift
         if [ -z "${!varname}" ]; then
             eval "$varname=\"$@\""
         else
             echo "Error: $varname already set"
-            usage ; return 2;
+            usage ; return 2
         fi
     }
 
-    if (( $#  >= 2 )) ; then                        #No  STDIN
-        echo -n ;
-    else                                            #Has STDIN
-      MSG="$(cat -)";
-      set -- $1 $MSG
+    if (( $# >= 2 )); then                   #No STDIN
+        echo -n
+    else                                     #Has STDIN
+        MSG="$(cat -)"
+        set -- $1 $MSG
     fi
 
     B=`tput bold`    #BOLD
@@ -671,248 +630,248 @@ function msg(){
     X=`tput sgr0`    #RESET
     C='tput setaf '  #COLOR
 
-    unset FORMAT NONL NL;
-    OPTIND=1                                        # This saves my life :) (again in 2019)
+    unset FORMAT NONL NL
+    OPTIND=1 # This saves my life :) (again in 2019)
     while getopts 'eowgbuln?h' c
     do
-    case $c in
-        e) set_variable FORMAT ERR  ;;
-        o) set_variable FORMAT OKAY ;;
-        w) set_variable FORMAT WARN ;;
-        g) set_variable FORMAT GREET;;
-        b) set_variable FORMAT BOLD ;;
-        u) set_variable FORMAT ULINE;;
-        l) set_variable FORMAT ULBLD;;
-        n) set_variable NONL 1 ;;
-        h|?) usage ;; esac
+        case $c in
+            e) set_variable FORMAT ERR ;;
+            o) set_variable FORMAT OKAY ;;
+            w) set_variable FORMAT WARN ;;
+            g) set_variable FORMAT GREET ;;
+            b) set_variable FORMAT BOLD ;;
+            u) set_variable FORMAT ULINE ;;
+            l) set_variable FORMAT ULBLD ;;
+            n) set_variable NONL 1 ;;
+            h|?) usage ;;
+        esac
     done
 
     [ -z "$FORMAT" ] && usage
-    #[ -z "$NONL" ] && usage
 
     shift $((OPTIND - 1))
 
-    if [ "1" =  "$NONL" ]; then
+    if [ "1" = "$NONL" ]; then
         NL='-n'
     fi
 
     case $FORMAT in
-        ERR)  echo $NL `tput setaf 1`${H}$@`tput sgr0` ;;
-        OKAY) echo $NL `tput setaf 2`${H}$@`tput sgr0` ;;       #good
-        WARN) echo $NL `tput setaf 3`${H}$@`tput sgr0` ;;
-        GREET)echo $NL `tput setaf 6`${H}$@`tput sgr0` ;;
-        BOLD) echo $NL `tput bold`       $@`tput sgr0` ;;
-        ULINE)echo $NL               ${U}$@`tput sgr0` ;;
-        ULBLD)echo $NL `tput bold`   ${U}$@`tput sgr0` ;;
+        ERR)   echo $NL `tput setaf 1`${H}$@`tput sgr0` ;;
+        OKAY)  echo $NL `tput setaf 2`${H}$@`tput sgr0` ;; #good
+        WARN)  echo $NL `tput setaf 3`${H}$@`tput sgr0` ;;
+        GREET) echo $NL `tput setaf 6`${H}$@`tput sgr0` ;;
+        BOLD)  echo $NL `tput bold`       $@`tput sgr0` ;;
+        ULINE) echo $NL               ${U}$@`tput sgr0` ;;
+        ULBLD) echo $NL `tput bold`   ${U}$@`tput sgr0` ;;
     esac
 }
 
-function msg2(){
+function msg2() {
+    B=`tput bold`    #BOLD
+    D=`tput dim`     #DIM
+    U=`tput sgr 0 1` #UNDERLINE
+    U2=`tput smul`   #UNDERLINE2
+    NOU=`tput rmul`  #NO UNDERLINE
+    H=`tput smso`    #HIGHLIGHT
+    X=`tput sgr0`    #RESET
+    C='tput setaf '  #COLOR
 
-        B=`tput bold`    #BOLD
-        D=`tput dim`     #DIM
-        U=`tput sgr 0 1` #UNDERLINE
-        U2=`tput smul`   #UNDERLINE2
-        NOU=`tput rmul`  #NO UNDERLINE
-        H=`tput smso`    #HIGHLIGHT
-        X=`tput sgr0`    #RESET
-        C='tput setaf '  #COLOR
+    if (( $# >= 2 )); then                   #No STDIN
+        echo -n
+    else                                     #Has STDIN
+        MSG="$(cat -)"
+        set -- $1 $MSG
+    fi
 
-        if (( $#  >= 2 )) ; then                        #No  STDIN
-                echo -n ;
-        else                                            #Has STDIN
-              MSG="$(cat -)";
-              set -- $1 $MSG
-        fi
+    OPTIND=1 # This saves my life :)
 
-        OPTIND=1                                        # This saves my life :)
+    function msghelp() {
+        echo "Valid options:"
+        echo "(w)arning,(g)greet,(e)bad|negative|error,(o)good|okay,(b)bold,(u)underline,(l)underline+bold,(n)normal"
+        #scenario 1  - echo abcd | msg2 -g
+        #scenario 1b - printf xyz| msg2 -l
+        #scenario 2  - cat  x.sh | msg2 -w
+        #scenario 3  - msg2 -b wow
+    }
 
-        function msghelp(){
-                echo "Valid options:"
-                echo "(w)arning,(g)greet,(e)bad|negative|error,(o)good|okay,(b)bold,(u)underline,(l)underline+bold,(n)normal";
-                #scenario 1  - echo abcd | msg2 -g
-                #scenario 1b - printf xyz| msg2 -l
-                #scenario 2  - cat  x.sh | msg2 -w
-                #scenario 3  - msg2 -b wow
-        }
-
-        while getopts ":w:g:e:o:g:b:u:l:n:" FLAG ; do
+    while getopts ":w:g:e:o:g:b:u:l:n:" FLAG; do
         shift
         case "${FLAG}" in
-                w|warning       ) i=3; c=`$C$i` && echo $c$H$@$X ;;
-                g|greet         ) i=6; c=`$C$i` && echo $c${B}$@$X;;
-                e|bad|negative  ) i=1; c=`$C$i` && echo $c${H}$@$X;;
-                o|good|okay     ) i=2; c=`$C$i` && echo $c${B}$@$X;;
-                b|bold          )       c=`$C`  && echo ${B}$@$X;;
-                u|ul            )       c=`$C`  && echo ${U}$@$X;;
-                l|ulbold        ) i=2; c=`$C$i` && echo $c${U2}$@$X;;
-                n|normal        ) i=2; c=`$C$i` && echo $c$@$X;;
-                \?              ) msghelp ;;
+            w|warning      ) i=3; c=`$C$i` && echo $c$H$@$X ;;
+            g|greet        ) i=6; c=`$C$i` && echo $c${B}$@$X ;;
+            e|bad|negative ) i=1; c=`$C$i` && echo $c${H}$@$X ;;
+            o|good|okay    ) i=2; c=`$C$i` && echo $c${B}$@$X ;;
+            b|bold         )      c=`$C`   && echo ${B}$@$X ;;
+            u|ul           )      c=`$C`   && echo ${U}$@$X ;;
+            l|ulbold       ) i=2; c=`$C$i` && echo $c${U2}$@$X ;;
+            n|normal       ) i=2; c=`$C$i` && echo $c$@$X ;;
+            \?             ) msghelp ;;
         esac
-        done
-
+    done
 }
 
-function teachme(){
-        if [ "$#" -ne "1" ]; then
-                msg2 -o "Usage: $FUNCNAME [ pattern to learn something today]"
-        else
-
-                msg2 -w 'Be sure to have latest .profile.open & quick-commands content on  ~/bin/.teachme.txt'
-                grep --color -in $1 ~/bin/.teachme.txt
-        fi
+function teachme() {
+    if [ "$#" -ne "1" ]; then
+        msg2 -o "Usage: $FUNCNAME [ pattern to learn something today]"
+    else
+        msg2 -w 'Be sure to have latest .profile.open & quick-commands content on  ~/bin/.teachme.txt'
+        grep --color -in "$1" ~/bin/.teachme.txt
+    fi
 }
 
-
+# ---------------------------------------------------------------------------
 # DB functions
-alias dbconn="mysql -A -h  -u -p"
-alias dbconn="mysql -A -h 123.567.89.10 -usakila -pXXXXXXX"
+# ---------------------------------------------------------------------------
 #mysql_config_editor set --login-path=$HOME/local.db --host=somewhere --user=root --password #setup in shell 1st
 alias dbconn="mysql --login-path=$HOME/local.db"
 
-function mydb(){
-       if [ "$#" -eq "1" ]; then
-                DB=$1;
-                msg2 -g "DB set to $1";return 0
-       fi
-       if [ "$DB" ]; then
-               msg2 -g "Current DB : $1"; return 0
-       else
-               msg2 -e "No db as of now"; echo -n "type the db name:"
-               read db;DB=$db; return 0
-       fi
-}
-function myq(){
-        if [ -z $DB ]; then  mydb; fi;
-        dbconn $DB -te "$*"
-
+function mydb() {
+    if [ "$#" -eq "1" ]; then
+        DB=$1
+        msg2 -g "DB set to $1"; return 0
+    fi
+    if [ "$DB" ]; then
+        msg2 -g "Current DB : $1"; return 0
+    else
+        msg2 -e "No db as of now"; echo -n "type the db name:"
+        read -r db; DB=$db; return 0
+    fi
 }
 
-function cols(){
-        if [ -z $DB ]; then  mydb; fi;
-        if [ "$#" -lt "1" ]; then
-                msg2 -o "Usage: $FUNCNAME <column_keyword> "
+function myq() {
+    if [ -z "$DB" ]; then mydb; fi
+    dbconn $DB -te "$*"
+}
+
+function cols() {
+    if [ -z "$DB" ]; then mydb; fi
+    if [ "$#" -lt "1" ]; then
+        msg2 -o "Usage: $FUNCNAME <column_keyword> "
+    else
+        dbconn $DB -te "SELECT DISTINCT TABLE_SCHEMA,TABLE_NAME,COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE COLUMN_NAME LIKE '%$1%' AND TABLE_SCHEMA IN ('$DB') "
+    fi
+}
+
+function mytables() {
+    if [ -z "$DB" ]; then mydb; fi
+    if [ "$#" -lt "1" ]; then
+        msg2 -o "Usage: $FUNCNAME <table_keyword> "
+    else
+        dbconn $DB -te "show tables like  '%$1%'"
+    fi
+}
+
+function mydesc() {
+    if [ -z "$DB" ]; then mydb; fi
+    if [ "$#" -lt "1" ]; then
+        msg2 -o "Usage: $FUNCNAME TABLE COL1[ COL2 ...] "
+    else
+        dbconn $DB -te "desc  $1" | egrep "Extra|---|$2"
+    fi
+}
+
+# ---------------------------------------------------------------------------
+# Prompt / git helpers
+# ---------------------------------------------------------------------------
+function parse_git_branch() {
+    BRANCH=`git branch 2>/dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/\1/'`
+    if [ -z "$BRANCH" ]; then
+        echo ""
+    else
+        if [ "$GIT_REFRESH" -eq "0" ]; then
+            msg2 -e "[$BRANCH]"
         else
-            dbconn $DB -te "SELECT DISTINCT TABLE_SCHEMA,TABLE_NAME,COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
-                    WHERE COLUMN_NAME LIKE '%$1%' AND TABLE_SCHEMA IN ('$DB') ";
-        fi
-}
-
-function mytables(){
-        if [ -z $DB ]; then  mydb; fi;
-        if [ "$#" -lt "1" ]; then
-                msg2 -o "Usage: $FUNCNAME <table_keyword> "
-        else
-                dbconn $DB -te "show tables like  '%$1%'" ;
-        fi
-}
-
-function mydesc(){
-        if [ -z $DB ]; then  mydb; fi;
-        if [ "$#" -lt "1" ]; then
-                msg2 -o "Usage: $FUNCNAME TABLE COL1[ COL2 ...] "
-        else
-                dbconn $DB -te "desc  $1"|egrep "Extra|---|$2"
-        fi
-}
-
-function myq(){
-        if [ -z $DB ]; then  mydb; fi;
-        dbconn $DB -te "$*"
-}
-
-function parse_git_branch () {
-        BRANCH=`git branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \(.*\)/\1/'`
-        if [ -z "$BRANCH" ]; then
-                echo "" ;
-        else
-            if [ "$GIT_REFRESH" -eq "0"  ]; then
-                    msg2 -e "[$BRANCH]"
+            git status | grep "nothing to commit" >/dev/null 2>&1
+            if [ "$?" -eq "0" ]; then
+                msg2 -g "($BRANCH)"
             else
-                $( git status | grep "nothing to commit" > /dev/null 2>&1;)
-                if [ "$?" -eq "0" ]; then
-                        msg2 -g "($BRANCH)"
-                else
-                        msg2 -e "{$BRANCH}"
-                fi
+                msg2 -e "{$BRANCH}"
             fi
         fi
+    fi
 }
 
-
-
-function parse_git_last_pull(){
-        stat -c %y .git/FETCH_HEAD | awk -F'.' '{print $1}'
+function parse_git_last_pull() {
+    stat -c %y .git/FETCH_HEAD | awk -F'.' '{print $1}'
 }
 
-function git_branch(){
+function git_branch() {
     if [ "$#" -ge "1" ]; then
-        TMPUSER=$1;
+        TMPUSER=$1
     else
-        TMPUSER=$USER;
-    fi;
-        for i in `find /data/$TMPUSER/ -maxdepth 1 -type d|sort | grep -v brand` ; do cd $i 2>/dev/null ; printf "%s\t%s" "Code:$i" "Branch:" ; BR=`git branch 2>/dev/null | grep \* | awk '{print $2}'`  ; if [ $BR ] ; then msg2 -o $BR ;else msg2 -e 'Not_a_git_repository' ;fi ; cd .. ;  done | awk '{print $1 "\t" $2 }'|column -t
+        TMPUSER=$USER
+    fi
+    for i in `find /data/$TMPUSER/ -maxdepth 1 -type d | sort | grep -v brand`; do
+        cd "$i" 2>/dev/null
+        printf "%s\t%s" "Code:$i" "Branch:"
+        BR=`git branch 2>/dev/null | grep \* | awk '{print $2}'`
+        if [ "$BR" ]; then msg2 -o "$BR"; else msg2 -e 'Not_a_git_repository'; fi
+        cd ..
+    done | awk '{print $1 "\t" $2}' | column -t
 }
 
-function git_branch_status(){
-        ORIG=`git branch|grep \* | sed -e 's/\* //g'` ;
-        for i in `git branch|sed -e 's/\* //g' -e 's/ //g'` ;
-        do git checkout $i 1> /tmp/$USER_git_warings.log;
-                if [ /tmp/$USER_git_warings.log ] ; then
-                        if [ `grep up-to-date /tmp/$USER_git_warings.log  |wc -l` -eq 0 ] ; then ST='-w' ;  else ST='-g' ; fi ;
-                                cat /tmp/$USER_git_warings.log | msg2 $ST  ;
-                rm -f /tmp/$USER_git_warings.log; fi ;
-                git diff --stat --cached origin/$i ;
-        done ;
-        git checkout $ORIG ;
+function git_branch_status() {
+    ORIG=`git branch | grep \* | sed -e 's/\* //g'`
+    for i in `git branch | sed -e 's/\* //g' -e 's/ //g'`
+    do
+        git checkout "$i" 1>/tmp/$USER_git_warings.log
+        if [ /tmp/$USER_git_warings.log ]; then
+            if [ `grep up-to-date /tmp/$USER_git_warings.log | wc -l` -eq 0 ]; then ST='-w'; else ST='-g'; fi
+            cat /tmp/$USER_git_warings.log | msg2 $ST
+            rm -f /tmp/$USER_git_warings.log
+        fi
+        git diff --stat --cached origin/"$i"
+    done
+    git checkout "$ORIG"
 }
 
-function git_branch_status2(){
-        ORIG=`git branch|grep \* | sed -e 's/\* //g'` ;
-        for i in `git branch|sed -e 's/\* //g' -e 's/ //g'`; do
-                git checkout $i > /tmp/$USER_git_warings.log;
-                if [ `grep up-to-date /tmp/$USER_git_warings.log  |wc -l` -eq 0 ]; then ST='-w'; else ST='-g'; fi;
-                GIT_DIFF="git diff --stat --cached origin/$i"
-                if [ `$GIT_DIFF  |wc -l` -gt 10 ] ; then
-                        msg2 -l "there are `$GIT_DIFF  |wc -l` changes on $i branch";
-                        $GIT_DIFF  | head -10 ;
-                fi
-                $GIT_DIFF 1>/dev/null 2>> /tmp/$USER_git_warings.log;
-                if [ $? -ne 0 ] ; then  $GIT_DIFF ; ST='-e'; fi;
-                cat /tmp/$USER_git_warings.log | msg2 $ST; rm -i -f /tmp/$USER_git_warings.log;
-        done;
-        git checkout $ORIG ;
+function git_branch_status2() {
+    ORIG=`git branch | grep \* | sed -e 's/\* //g'`
+    for i in `git branch | sed -e 's/\* //g' -e 's/ //g'`; do
+        git checkout "$i" >/tmp/$USER_git_warings.log
+        if [ `grep up-to-date /tmp/$USER_git_warings.log | wc -l` -eq 0 ]; then ST='-w'; else ST='-g'; fi
+        GIT_DIFF="git diff --stat --cached origin/$i"
+        if [ `$GIT_DIFF | wc -l` -gt 10 ]; then
+            msg2 -l "there are `$GIT_DIFF | wc -l` changes on $i branch"
+            $GIT_DIFF | head -10
+        fi
+        $GIT_DIFF 1>/dev/null 2>>/tmp/$USER_git_warings.log
+        if [ $? -ne 0 ]; then $GIT_DIFF; ST='-e'; fi
+        cat /tmp/$USER_git_warings.log | msg2 $ST; rm -i -f /tmp/$USER_git_warings.log
+    done
+    git checkout "$ORIG"
 }
 
-function border(){
-	for i in `seq 1 $1`
-		do
-		echo -n "-";
-		done
+function border() {
+    for i in `seq 1 $1`
+    do
+        echo -n "-"
+    done
 }
 
-function git_stat(){
-    line=$(border `echo 25+5+7+7+7+6|bc`)		# name file add del 5x|'s
+function git_stat() {
+    line=$(border `echo 25+5+7+7+7+6 | bc`) # name file add del 5x|'s
 
     echo "$line"
-    printf "|%25s|%5s|%7s|%7s|%7s| \n" name files insert delete commit;
+    printf "|%25s|%5s|%7s|%7s|%7s| \n" name files insert delete commit
     echo "$line"
 
     for name in "Kesavan Muthuvel" "kmuthuvel" \
-                 "Manjil" "Manjil ThapaMagar"
+                "Manjil" "Manjil ThapaMagar"
     do
-        printf "|%25s|%5d" "$name" $(git shortlog -sn --author="$name"| awk '{s+=$1} END {print s}')
+        printf "|%25s|%5d" "$name" $(git shortlog -sn --author="$name" | awk '{s+=$1} END {print s}')
         git log --shortstat --since="1 Jan, 2013" --author="$name" |
         grep -E "fil(e|es) changed" |
-        awk '{files+=$1; inserted+=$4; deleted+=$6} END  {printf "|%7d|%7d|%7d|\n",  files,  inserted,  deleted   }';
-    done ;
+        awk '{files+=$1; inserted+=$4; deleted+=$6} END {printf "|%7d|%7d|%7d|\n", files, inserted, deleted}'
+    done
     echo "$line"
 }
 
-function colors(){
+function colors() {
 #   This file echoes a bunch of color codes to the
 #   terminal to demonstrate what's available.  Each
-#   line is the color code of one forground color,
+#   line is the color code of one foreground color,
 #   out of 17 (default + 16 escapes), followed by a
 #   test use of that color on all nine background
 #   colors (default + 8 escapes).
@@ -920,17 +879,17 @@ function colors(){
 T='gYw'   # The test text
 
 echo -e "\n  FG/BG          40m     41m     42m     43m\
-     44m     45m     46m     47m";
+     44m     45m     46m     47m"
 
 for FGs in '    m' '   1m' '  30m' '1;30m' '  31m' '1;31m' '  32m' \
            '1;32m' '  33m' '1;33m' '  34m' '1;34m' '  35m' '1;35m' \
-           '  36m' '1;36m' '  37m' '1;37m';
+           '  36m' '1;36m' '  37m' '1;37m'
   do FG=${FGs// /}
   echo -en " $FGs \033[$FG  $T  "
-  for BG in 40m 41m 42m 43m 44m 45m 46m 47m;
-    do echo -en "$EINS \033[$FG\033[$BG  $T  \033[0m";
+  for BG in 40m 41m 42m 43m 44m 45m 46m 47m
+    do echo -en "$EINS \033[$FG\033[$BG  $T  \033[0m"
   done
-  echo;
+  echo
 done
 echo
 
@@ -938,188 +897,177 @@ echo
 
 alias colors256='perl $HOME/bin/colors256.pl'
 alias shred='shred -uvzn 3'
-function get_updated_profile()
-{
-        cd $HANDY
-        echo "Checking for latest updates..."
-        
-        # Backup current version
-        VER_BKUP=version.txt.bkup.$(date +%Y%m%d)
-        cp version.txt $VER_BKUP
-        
-        # Get latest version from repo
-        git fetch origin master
-        git checkout origin/master -- version.txt
-        
-        # Compare versions
-        current_version=$(cat $VER_BKUP)
-        new_version=$(cat version.txt)
-        
-        echo "Current version: $current_version"
-        echo "Available version: $new_version"
-        
-        if [ "$new_version" != "$current_version" ]; then
-                echo "A new version $new_version is available (current: $current_version)"
-                echo -n "Do you want to update? [y|n]: "
-                read -n 1 choice
-                echo
-                
-                if [ "$choice" = "y" ]; then
-                        echo "Updating profile..."
-                        # Backup current profile
-                        cp .profile.open ".profile.open.bkup.$(date +%Y%m%d)"
-                        
-                        # Get latest profile from repo
-                        git checkout origin/master -- .profile.open
-                        chmod a+x .profile.open
-                        echo "Profile updated to version $new_version"
-                        echo "Your old profile is backed up at .profile.open.bkup.$(date +%Y%m%d)"
-                        echo "Save your work, logout & login for update to take effect"
-                        . ~/bin/.profile.open
-                else
-                        # Restore original version file if update declined
-                        mv $VER_BKUP version.txt
-                        echo "Update postponed. Will try again later."
-                fi
+
+function get_updated_profile() {
+    cd "$HANDY"
+    echo "Checking for latest updates..."
+
+    # Backup current version
+    VER_BKUP=version.txt.bkup.$(date +%Y%m%d)
+    cp version.txt "$VER_BKUP"
+
+    # Get latest version from repo
+    git fetch origin master
+    git checkout origin/master -- version.txt
+
+    # Compare versions
+    current_version=$(cat "$VER_BKUP")
+    new_version=$(cat version.txt)
+
+    echo "Current version: $current_version"
+    echo "Available version: $new_version"
+
+    if [ "$new_version" != "$current_version" ]; then
+        echo "A new version $new_version is available (current: $current_version)"
+        echo -n "Do you want to update? [y|n]: "
+        read -r -n 1 choice
+        echo
+
+        if [ "$choice" = "y" ]; then
+            echo "Updating profile..."
+            # Backup current profile
+            cp .profile.open ".profile.open.bkup.$(date +%Y%m%d)"
+
+            # Get latest profile from repo
+            git checkout origin/master -- .profile.open
+            chmod a+x .profile.open
+            echo "Profile updated to version $new_version"
+            echo "Your old profile is backed up at .profile.open.bkup.$(date +%Y%m%d)"
+            echo "Save your work, logout & login for update to take effect"
+            . ~/bin/.profile.open
         else
-                # Cleanup backup if no update needed
-                rm -f $VER_BKUP
-                echo "You're using the latest version: $current_version"
+            # Restore original version file if update declined
+            mv "$VER_BKUP" version.txt
+            echo "Update postponed. Will try again later."
         fi
+    else
+        # Cleanup backup if no update needed
+        rm -f "$VER_BKUP"
+        echo "You're using the latest version: $current_version"
+    fi
 }
 
-function git-log-branch-who()
-{
-        if [ "$#" -lt "4" ]; then
-                echo "Usage: $FUNCNAME -b branch -w developer1 [-w developer2 ...]"
-                return 1
-        fi
-        WHO_LIST='';BRANCH='';
-        OPTIND=1                                        # Required when in function() ;
-        while getopts ":w:b:" FLAG ; do
+function git-log-branch-who() {
+    if [ "$#" -lt "4" ]; then
+        echo "Usage: $FUNCNAME -b branch -w developer1 [-w developer2 ...]"
+        return 1
+    fi
+    WHO_LIST=''
+    BRANCH=''
+    OPTIND=1 # Required when in function() ;
+    while getopts ":w:b:" FLAG; do
         case "${FLAG}" in
-                b|branch ) BRANCH=${OPTARG} ;;
-                w|who    ) WHO_LIST+=("--author='$OPTARG'") ;;
+            b|branch ) BRANCH=${OPTARG} ;;
+            w|who    ) WHO_LIST+=("--author='$OPTARG'") ;;
         esac
-        done
+    done
 
-        GIT_LOG_BRANCH_WHO="git log --stat --oneline --pretty=format:'%h - %an, %ar :  %s' --walk-reflogs $BRANCH ${WHO_LIST[@]}";
-        msg2 -b "${GIT_LOG_BRANCH_WHO}";
-        eval $GIT_LOG_BRANCH_WHO ;
+    GIT_LOG_BRANCH_WHO="git log --stat --oneline --pretty=format:'%h - %an, %ar :  %s' --walk-reflogs $BRANCH ${WHO_LIST[@]}"
+    msg2 -b "${GIT_LOG_BRANCH_WHO}"
+    eval $GIT_LOG_BRANCH_WHO
 }
 
+function git-del() {
+    P="$1"
+    GIT=$(which git)
 
-function git-del(){
-  P="$1"
-  GIT=$(which git)
+    if [ $# -ne 1 ]; then
+        echo "usage : $0 <file/dir> # list on which commit file deleted"
+        exit 0
+    fi
 
-  if [ $# -ne 1 ] ;then
-          echo "usage : $0 <file/dir> # list on which commit file deleted"
-          exit 0 ;
-  fi
-
-  for cmt in $($GIT log --pretty=%H -- "${P}"); do
-      X=$($GIT ls-tree -r "${cmt}" -- "${P}");
-      [[ -z "${X}" ]] && { echo "The folder/file $1 has been deleted in commit: ${cmt}:";
-          $GIT  show --name-status "${cmt}";
-      }
-  done
+    for cmt in $($GIT log --pretty=%H -- "${P}"); do
+        X=$($GIT ls-tree -r "${cmt}" -- "${P}")
+        [[ -z "${X}" ]] && {
+            echo "The folder/file $1 has been deleted in commit: ${cmt}:"
+            $GIT show --name-status "${cmt}"
+        }
+    done
 }
 
-
-function qls()
-{
-        #TODO BOGUS VERSION
-    RECPARAM=' -maxdepth 1 ';
+function qls() {
+    #TODO BOGUS VERSION
+    RECPARAM=' -maxdepth 1 '
 #    HIDPARAM=" ! -regex '.*/\..*' "
-        HIDPARAM="  ! -name '.*'  "
-        NUMM=0
+    HIDPARAM="  ! -name '.*'  "
+    NUMM=0
 
-    OPTIND=1                                        # This saves my life :)
+    OPTIND=1 # This saves my life :)
     while getopts "ar" FLAG; do
         case $FLAG in
-                a) echo 'got hid param' ; HIDPARAM=''; NUMM=$(( $NUMM + 1 ))   ;;
-                r) echo 'got rec param' ; RECPARAM=''; NUMM=$(( $NUMM + 2 )) ;;
-               \?) echo "Invalid option: -$OPTARG" >&2; return 1;;
-                *) echo "Wrong choice" ; return 0 ;;
+            a) echo 'got hid param' ; HIDPARAM=''; NUMM=$(( NUMM + 1 )) ;;
+            r) echo 'got rec param' ; RECPARAM=''; NUMM=$(( NUMM + 2 )) ;;
+            \?) echo "Invalid option: -$OPTARG" >&2; return 1 ;;
+            *) echo "Wrong choice" ; return 0 ;;
         esac
     done
     shift $((OPTIND-1))
 
     echo "Value of NUMM is $NUMM "
 
-        # Can be used in indexer v2 ?
-        if [ -z $1 ] ; then QLS_DIR='.'; else QLS_DIR="$1"; fi
+    # Can be used in indexer v2 ?
+    if [ -z "$1" ]; then QLS_DIR='.'; else QLS_DIR="$1"; fi
 
-       # if [ -z "$RECPARAM"  ] ; then echo -n "listing recursive ";NUMM=$(( $NUMM + 2 )) ;  else echo -n "listing locally  " ; fi
-       # if [ -z "$HIDPARAM"  ] ; then echo "but including hidden"; NUMM=$(( $NUMM + 1 )) ; else echo "but excluding hidden" ; fi
+    CMD="find $QLS_DIR"; CMD+=$RECPARAM; CMD+=$HIDPARAM
+    msg2 '-w' "$CMD "
 
-        CMD="find $QLS_DIR" ;         CMD+=$RECPARAM  ;        CMD+=$HIDPARAM ;
-        msg2 '-w' "$CMD " ;
+    unset RECPARAM
+    unset HIDPARAM
 
-#       LIST=(`$CMD ` )
-        unset RECPARAM ; unset HIDPARAM ;
-        unset $RECPARAM ; unset $HIDPARAM ;
+    case "$NUMM" in
+        '0')
+            echo "with no option ; default mode ; searching $QLS_DIR locally , non-recursive & non-hidden"
+            LIST_R=(`find $QLS_DIR -maxdepth 1 ! -name '.*'`)
+            ;;
+        '1')
+            echo "with  a option ;     all mode ; searching $QLS_DIR locally    , non-recursive & hidden "
+            LIST_R=(`find $QLS_DIR -maxdepth 1`)
+            ;;
+        '2')
+            echo "with  r option ;     rec mode ; searching $QLS_DIR non-local  , recursivelly  & non-hidden"
+            LIST_R=(`find $QLS_DIR ! -name '.*'`)
+            ;;
+        '3')
+            echo "with  a&r option;   all+rec mode ; searching $QLS_DIR non-local,recursivelly  & hidden"
+            LIST_R=(`find $QLS_DIR`)
+            ;;
+    esac
 
-#       printf '%s\n' "${LIST[@]}";
+    NUMM=
 
-        case "$NUMM" in
-                '0')    echo "with no option ; default mode ; searching $QLS_DIR locally , non-recursive & non-hidden";
-                        LIST_R=(`find $QLS_DIR -maxdepth 1 ! -name '.*'`) ;
-                        ;;
-                '1')    echo "with  a option ;     all mode ; searching $QLS_DIR locally    , non-recursive & hidden ";
-                        LIST_R=(`find $QLS_DIR -maxdepth 1  `) ;
-                        ;;
-                '2')    echo "with  r option ;     rec mode ; searching $QLS_DIR non-local  , recursivelly  & non-hidden";
-                        LIST_R=(`find $QLS_DIR ! -name '.*'`) ;
-                        ;;
-                '3')    echo "with  a&r option;   all+rec mode ; searching $QLS_DIR non-local,recursivelly  & hidden";
-                        LIST_R=(`find $QLS_DIR`) ;
-                        ;;
-        esac
+    for i in "${LIST_R[@]}"; do
+        if [ -d "$i" ]; then
+            echo `ls --color=never -dl "$i" && file -b "$i"`
+        else
+            echo `ls --color=never -hl "$i" && file -b "$i"`
+        fi
+    done
 
-        NUMM=
+    LIST_R=()
 
-#        for element in $(seq 0 $((${#arrayname[@]} - 1)))
-#        do
-#                echo "${arrayname[$element]}"
-#        done
-
-
-#       for i in ${LIST[@]} ;
-        for i in ${LIST_R[@]} ;
-        do
-#                echo "running for $i \n "
-                if [ -d $i ] ; then
-                        echo `ls --color=never -dl $i && file -b $i`;
-                else
-                        echo `ls --color=never -hl $i && file -b $i`;
-                fi;
+    function qls_htm() {
+        for i in `ls -R . --color=never | awk '/:$/&&f{s=$0;f=0} /:$/&&!f{sub(/:$/,"");s=$0;f=1;next} NF&&f{ print s"/"$0 }'`; do
+            echo -n `ls --color=never -hl --time-style=+"%Y-%m-%d %H:%M:%S" "$i" | awk '{print "<tr>  <td> "  $1 "</td>   <td> " $3   " </td>  <td>" $5  " </td>  <td>"   $6 " </td>  <td>" $8  "</td> </td>"}' && file -b "$i"`
+            echo " </td> </tr>"
         done
+    }
 
-
-        LIST_R=()
-
-        function qls_htm(){
-                for i in `ls -R . --color=never | awk '/:$/&&f{s=$0;f=0} /:$/&&!f{sub(/:$/,"");s=$0;f=1;next} NF&&f{ print s"/"$0 }'`;     do  echo -n `ls --color=never -hl  --time-style=+"%Y-%m-%d %H:%M:%S" $i  | awk '{print "<tr>  <td> "  $1 "</td>   <td> " $3   " </td>  <td>" $5  " </td>  <td>"   $6 " </td>  <td>" $8  "</td> </td>"}' && file -b $i ` ;  echo " </td> </tr>" ;      done
-
-        }
-
-        return 0 ;
+    return 0
 }
 
-function statc(){
-  #echo zero is $0;echo one is $1
-  if [ "$#" != 1 ] ; then
-    echo "usage: $0 /path/to/file.ext";
-    exit 127 ;
-  fi ;
+function statc() {
+    #echo zero is $0;echo one is $1
+    if [ "$#" != 1 ]; then
+        echo "usage: $0 /path/to/file.ext"
+        exit 127
+    fi
 
-  if [ -d $1 ] ;
-    then echo `ls --color=never -dl $1 && file -b $1`
-    else echo `ls --color=never -hl $1 && file -b $1`
-  fi
-  return 0;
+    if [ -d "$1" ]; then
+        echo `ls --color=never -dl "$1" && file -b "$1"`
+    else
+        echo `ls --color=never -hl "$1" && file -b "$1"`
+    fi
+    return 0
 }
 
 function rat() (
@@ -1129,31 +1077,27 @@ function rat() (
     done
 )
 
-
-function battery(){
-  #for old kernel
-  #upower -i /org/freedesktop/UPower/devices/battery_BAT0 | grep -E "state|to\ full|percentage"
-  #current status & percentage
-  echo -n $(cat /sys/class/power_supply/BAT0/status) :  $(echo "scale=2;
-    $(cat /sys/class/power_supply/BAT0/charge_now)*100/$(cat /sys/class/power_supply/BAT0/charge_full)"| bc)%
-  echo  $(upower -i /org/freedesktop/UPower/devices/battery_BAT0 | grep -E --color=no "to\ full")
-  return 0;
+function battery() {
+    #for old kernel
+    #upower -i /org/freedesktop/UPower/devices/battery_BAT0 | grep -E "state|to\ full|percentage"
+    #current status & percentage
+    echo -n $(cat /sys/class/power_supply/BAT0/status) :  $(echo "scale=2;
+    $(cat /sys/class/power_supply/BAT0/charge_now)*100/$(cat /sys/class/power_supply/BAT0/charge_full)" | bc)%
+    echo $(upower -i /org/freedesktop/UPower/devices/battery_BAT0 | grep -E --color=no "to\ full")
+    return 0
 }
 
-function ps1-stat(){
-        if [ "$#" -lt "1" ]; then
-                echo "Usage: $FUNCNAME [short|sweet|normal|full|wow]"
-                echo "current ps1-stat is $ps1_status"
-                return 0
-        fi
-        echo "setting $1 as ps1-stat now"
-        export ps1_status=$1
-        f_ps1  ;
+function ps1-stat() {
+    if [ "$#" -lt "1" ]; then
+        echo "Usage: $FUNCNAME [short|sweet|normal|full|wow]"
+        echo "current ps1-stat is $ps1_status"
         return 0
+    fi
+    echo "setting $1 as ps1-stat now"
+    export ps1_status=$1
+    f_ps1
+    return 0
 }
-
-
-
 
 ###################################### COLORS ##################################################
 #  REGULAR               BOLD                           UNDERLINE                BACKGROUND
@@ -1169,145 +1113,138 @@ function ps1-stat(){
  NO_COLOUR="\[\e[0m\]";          # Text Reset
 ####################################################################################################
 
+function parse_git_branch_wow() {
+    BRANCH=`git rev-parse --abbrev-ref HEAD 2>/dev/null`
 
-function parse_git_branch_wow () {
-        BRANCH=`git rev-parse --abbrev-ref HEAD 2> /dev/null`
-       
-        #__pre_git_branch
-        if [[ -z "$BRANCH" ]];then 
-            echo -en $SEGMENT_SEPARATOR; 
-        else 
-            WOW_BG_COLOR_BRNH=${BG_COLOR_BRNH}; 
-            WOW_COLOR_BRNH=${COLOR_BRNH}
+    #__pre_git_branch
+    if [[ -z "$BRANCH" ]]; then
+        echo -en $SEGMENT_SEPARATOR
+    else
+        WOW_BG_COLOR_BRNH=${BG_COLOR_BRNH}
+        WOW_COLOR_BRNH=${COLOR_BRNH}
 
-            if [ "$GIT_REFRESH" -eq "0"  ]; then
-                OPEN_TAG="["; CLOSE_TAG="]";
+        if [ "$GIT_REFRESH" -eq "0" ]; then
+            OPEN_TAG="["; CLOSE_TAG="]"
+        else
+            git status | grep "nothing to commit" >/dev/null 2>&1
+
+            if [ "$?" -eq "0" ]; then
+                OPEN_TAG="("; CLOSE_TAG=")"
             else
-                $(git status | grep "nothing to commit" > /dev/null 2>&1;)
-
-                if [ "$?" -eq "0" ]; then
-                        OPEN_TAG="("; CLOSE_TAG=")";
-                else
-                        OPEN_TAG="{"; CLOSE_TAG="}";
-                        WOW_BG_COLOR_BRNH=${BG_COLOR_BRNH_MOD}; 
-                        WOW_COLOR_BRNH=${COLOR_BRNH_MOD}
-                fi
+                OPEN_TAG="{"; CLOSE_TAG="}"
+                WOW_BG_COLOR_BRNH=${BG_COLOR_BRNH_MOD}
+                WOW_COLOR_BRNH=${COLOR_BRNH_MOD}
             fi
-
-            echo -ne ${!WOW_BG_COLOR_BRNH};
-            echo -en "$SEGMENT_SEPARATOR$BOLD_WHITE$BRANCH_SIGN$OPEN_TAG$BRANCH$CLOSE_TAG";
-            echo -en "${!WOW_COLOR_BRNH}$SEGMENT_SEPARATOR"
-
         fi
 
+        echo -ne ${!WOW_BG_COLOR_BRNH}
+        echo -en "$SEGMENT_SEPARATOR$BOLD_WHITE$BRANCH_SIGN$OPEN_TAG$BRANCH$CLOSE_TAG"
+        echo -en "${!WOW_COLOR_BRNH}$SEGMENT_SEPARATOR"
+    fi
 }
 
-function f_ps1(){
+function f_ps1() {
+    if [ -z "$ps1_status" ]; then
+        export ps1_status='wow'
+    fi
 
-        if [ -z "$ps1_status" ] ; then
-                export ps1_status='wow';
-        fi
+    # [short|sweet|normal|full|auto|wow]
+    success="\342\234\223 success ^_^"; fail="\342\234\227 failed O_O" # tick marks showing last operation status
 
-       # [short|sweet|normal|full|auto|wow]
-        success="\342\234\223 success ^_^"; fail="\342\234\227 failed O_O" # tick marks showing last operation status
+    if [ "$ps1_status" == 'full' ]; then
 
-        if [ "$ps1_status" == 'full' ] ; then
-
-          free=$(df . -aT | tail -1 | awk '{printf $5}')
-          PS1="$GREEN\u@\h$YELLOW($(myip))|$CYAN\jjobs|\$(/usr/bin/tty|/bin/sed -e 's:/dev/::')|$PURPLE\w|$GREEN\$(/bin/ls -1|/usr/bin/wc -l|/bin/sed 's: ::g')files \$(/bin/ls -lah | /bin/grep -m 1 total | /bin/sed 's/total //')b$PURPLE|$free free|\D{%F %T}$RED\$(parse_git_branch)$NO_COLOUR\n\$"
+        free=$(df . -aT | tail -1 | awk '{printf $5}')
+        PS1="$GREEN\u@\h$YELLOW($(myip))|$CYAN\jjobs|\$(/usr/bin/tty|/bin/sed -e 's:/dev/::')|$PURPLE\w|$GREEN\$(/bin/ls -1|/usr/bin/wc -l|/bin/sed 's: ::g')files \$(/bin/ls -lah | /bin/grep -m 1 total | /bin/sed 's/total //')b$PURPLE|$free free|\D{%F %T}$RED\$(parse_git_branch)$NO_COLOUR\n\$"
         PS1="$BOLD_WHITE[\!]\$?\$(if [[ \$? == 0 ]];then echo \"$BOLD_GREEN $success \";else echo \"$BOLD_RED $fail \";fi)$NO_COLOUR ________________________________________________________________________________\n$PS1"
-        fi
+    fi
 
-        if [ "$ps1_status" == 'normal' ] ; then
+    if [ "$ps1_status" == 'normal' ]; then
 
         PS1="$GREEN\u@\h$YELLOW($(myip))|$GREEN\w$PURPLE|\D{%F %T}$RED\$(parse_git_branch)$NO_COLOUR\n\$"
         PS1="$BOLD_WHITE\$?\$(if [[ \$? == 0 ]];then echo \"$BOLD_GREEN $success \";else echo \"$BOLD_RED $fail \";fi)$NO_COLOUR ________________________________________________________________________________\n$PS1"
 #       PS1='$(printf "%*s\r%s" $(( COLUMNS-1 )) "[$(git branch 2>/dev/null | grep '^*' | sed s/..//)] $(date +%H:%M:%S)" "$GREEN\u@\h$YELLOW($(myip))|$GREEN\w")'
-        fi
+    fi
 
-        if [ "$ps1_status" == 'sweet' ] ; then
+    if [ "$ps1_status" == 'sweet' ]; then
 
         PS1="$GREEN\u@\h$YELLOW($(myip))|$GREEN\w$RED\$(parse_git_branch)$NO_COLOUR\n\$"
         PS1="$BOLD_WHITE\$?\$(if [[ \$? == 0 ]];then echo \"$BOLD_GREEN $success \";else echo \"$BOLD_RED $fail \";fi)$NO_COLOUR __________________________________________\n$PS1"
-        fi
+    fi
 
-        if [ "$ps1_status" == 'short' ] ; then
+    if [ "$ps1_status" == 'short' ]; then
         PS1="$BOLD_WHITE\$?$GREEN\u@\h|$YELLOW\w$NO_COLOUR\$"
-        fi
+    fi
 
-        #FG & BG
-        # Recommended font : DejaVu Sans Mono for Powerline.ttf
-        #                    MesloLGM Nerd Font Mono (WSL2 - 2023 & WindowsTerminal)
-        # More awesome PS1 - https://github.com/arialdomartini/oh-my-git 
-        #                    https://github.com/andresgongora/synth-shell
-        if [ "$ps1_status" == 'wow' ] ; then
-          SEGMENT_SEPARATOR=''
-          RIGHT_SEPARATOR=''
-          LEFT_SUBSEG=''
-          RIGHT_SUBSEG=''
-          BRANCH_SIGN='' #' hf1 ●
+    #FG & BG
+    # Recommended font : DejaVu Sans Mono for Powerline.ttf
+    #                    MesloLGM Nerd Font Mono (WSL2 - 2023 & WindowsTerminal)
+    # More awesome PS1 - https://github.com/arialdomartini/oh-my-git
+    #                    https://github.com/andresgongora/synth-shell
+    if [ "$ps1_status" == 'wow' ]; then
+        SEGMENT_SEPARATOR=''
+        RIGHT_SEPARATOR=''
+        LEFT_SUBSEG=''
+        RIGHT_SUBSEG=''
+        BRANCH_SIGN='' #' hf1 ●
 
-          #CONSTANTS - USER SUPPLIED
-          COLOR_USER="PURPLE"
-          COLOR_PATH="BLUE"
-          COLOR_IPv4="YELLOW"
-          COLOR_DATE="CYAN"
-          COLOR_BRNH="GREEN"
-          COLOR_BRNH_MOD="ORANGE"
+        #CONSTANTS - USER SUPPLIED
+        COLOR_USER="PURPLE"
+        COLOR_PATH="BLUE"
+        COLOR_IPv4="YELLOW"
+        COLOR_DATE="CYAN"
+        COLOR_BRNH="GREEN"
+        COLOR_BRNH_MOD="ORANGE"
 
-          # Big Thanks: https://stackoverflow.com/a/55331060
-          BG_COLOR_USER=BG_$COLOR_USER
-          BG_COLOR_PATH=BG_$COLOR_PATH
-          BG_COLOR_DATE=BG_$COLOR_DATE
-          BG_COLOR_BRNH=BG_$COLOR_BRNH
-          BG_COLOR_BRNH_MOD=BG_$COLOR_BRNH_MOD
-          BG_COLOR_IPv4=BG_$COLOR_IPv4
+        # Big Thanks: https://stackoverflow.com/a/55331060
+        BG_COLOR_USER=BG_$COLOR_USER
+        BG_COLOR_PATH=BG_$COLOR_PATH
+        BG_COLOR_DATE=BG_$COLOR_DATE
+        BG_COLOR_BRNH=BG_$COLOR_BRNH
+        BG_COLOR_BRNH_MOD=BG_$COLOR_BRNH_MOD
+        BG_COLOR_IPv4=BG_$COLOR_IPv4
 
-          PS_USER="${!BG_COLOR_USER}$BOLD_WHITE\u@\h${!COLOR_USER}"
-          PS_PATH="${!BG_COLOR_PATH}$SEGMENT_SEPARATOR$BOLD_WHITE\w${!COLOR_PATH}"
-          PS_IPv4="${!BG_COLOR_IPv4}$SEGMENT_SEPARATOR$BOLD_WHITE\$(myip)${!COLOR_IPv4}"
-          PS_DATE="${!BG_COLOR_DATE}$SEGMENT_SEPARATOR$BOLD_WHITE\D{%F %T}${!COLOR_DATE}"
-          PS_BRNH="\$(parse_git_branch_wow)$NO_COLOUR"      # "●" # *DD*  "
-          PS_LAST="$BOLD_WHITE\$?\$(if [[ \$? == 0 ]];then echo \"$BOLD_GREEN $success \";else echo \"$BOLD_RED $fail \";fi)$NO_COLOUR ________________________________________________________________________________\n"
+        PS_USER="${!BG_COLOR_USER}$BOLD_WHITE\u@\h${!COLOR_USER}"
+        PS_PATH="${!BG_COLOR_PATH}$SEGMENT_SEPARATOR$BOLD_WHITE\w${!COLOR_PATH}"
+        PS_IPv4="${!BG_COLOR_IPv4}$SEGMENT_SEPARATOR$BOLD_WHITE\$(myip)${!COLOR_IPv4}"
+        PS_DATE="${!BG_COLOR_DATE}$SEGMENT_SEPARATOR$BOLD_WHITE\D{%F %T}${!COLOR_DATE}"
+        PS_BRNH="\$(parse_git_branch_wow)$NO_COLOUR" # "●" # *DD*  "
+        PS_LAST="$BOLD_WHITE\$?\$(if [[ \$? == 0 ]];then echo \"$BOLD_GREEN $success \";else echo \"$BOLD_RED $fail \";fi)$NO_COLOUR ________________________________________________________________________________\n"
 
-          PS1="$PS_LAST$PS_USER$PS_IPv4$PS_PATH$PS_DATE$PS_BRNH$NO_COLOUR\n\$"
-        fi
+        PS1="$PS_LAST$PS_USER$PS_IPv4$PS_PATH$PS_DATE$PS_BRNH$NO_COLOUR\n\$"
+    fi
 }
 
-f_ps1 ;
+f_ps1
 HISTTIMEFORMAT="%F %T "
 
 shopt -s nocaseglob # to match case insensitive patterns with ls?
 
-function good_morning(){
-  #daily weather report
-  zip=$(curl ipinfo.io/$(myip) 2>&1| grep postal |awk '{print $2}'|sed -r 's/"//g')
+function good_morning() {
+    #daily weather report
+    zip=$(curl ipinfo.io/$(myip) 2>&1 | grep postal | awk '{print $2}' | sed -r 's/"//g')
 
-  # default zip if no zip retrieveable
-  if [[ -z "$zip" ]]; then
-    zip=77057
-  fi
+    # default zip if no zip retrieveable
+    if [[ -z "$zip" ]]; then
+        zip=77057
+    fi
 
+    # check for US zip
+    if [ ${#zip} -eq '5' ]; then
+        curl wttr.in/$zip
+    else
+        city=$(curl ipinfo.io/$(myip) 2>&1 | grep city | awk '{print $2}' | sed -r 's/"//g')
+        curl wttr.in/$city
+    fi
 
-  # check for US zip
-  if [ ${#zip} -eq '5' ] ; then
-    curl wttr.in/$zip
-  else
-    city=$(curl ipinfo.io/$(myip) 2>&1| grep city |awk '{print $2}'|sed -r 's/"//g')
-    curl wttr.in/$city
-  fi
+    msg2 -g "Be lazy"; msg2 -g "Be always double lazy"
+    msg2 -o "You're using OPEN_PROFILE_VERSION : $OPEN_PROFILE_VERSION. run get_updated_profile for latest from internet"
+    msg2 -w "Your #TODO action(s)"; todo
+    msg2 -g "Try to learn something with 'teachme' today"
 
-  msg2 -g "Be lazy" ; msg2 -g "Be always double lazy"
-  msg2 -o "You're using OPEN_PROFILE_VERSION : $OPEN_PROFILE_VERSION. run get_updated_profile for latest from internet"
-  msg2 -w "Your #TODO action(s)"  ;  todo;
-  msg2 -g "Try to learn something with 'teachme' today"
+    #Get into MATRIX
+    $(command -v cmatrix)
 
-  #Get into MATRIX
-  $(command -v cmatrix)
-
-  fortune|cowsay |lolcat
-
+    fortune | cowsay | lolcat
 }
-
 
 # Test comment to trigger version bump
